@@ -1,0 +1,189 @@
+/* ---------------------------------------------------------------------------
+   LABUBO design tokens. Dark is the default (on <html class="dark">); adding
+   the `.light` class to the root overrides the palette.
+   --------------------------------------------------------------------------- */
+
+:root {
+  /* Dark theme (default) */
+  --screen: #0b0b12;
+  --panel: #15151f;
+  --inset: #0e0e16;
+  --panel2: #101019;
+  --ink: #f3f1fb;
+  --ink2: #9d9bb0;
+  --ink3: #7e7c90;
+  --line: rgba(255, 255, 255, 0.09);
+  --bar: rgba(11, 11, 18, 0.82);
+
+  /* Accent + secondary (identical across themes) */
+  --accent: #7c5cff;
+  --cyan: #38e1ff;
+  --gold: #ffc83d;
+  --pink: #ff4d8d;
+  --green: #3fd08a;
+
+  /* Fonts */
+  --font-display: 'Unbounded', system-ui, sans-serif;
+  --font-body: 'Golos Text', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --btn-shadow: 0 12px 30px -8px rgba(124, 92, 255, 0.7);
+}
+
+:root.light {
+  --screen: #eceaf2;
+  --panel: #ffffff;
+  --inset: #f4f2f8;
+  --panel2: #ffffff;
+  --ink: #1a1822;
+  --ink2: #56546a;
+  --ink3: #8b8aa0;
+  --line: rgba(20, 16, 40, 0.1);
+  --bar: rgba(236, 234, 242, 0.86);
+}
+
+/* --------------------------------------------------------------------------- */
+/* Base                                                                        */
+/* --------------------------------------------------------------------------- */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--ink);
+  background-color: #08080c;
+  background-image:
+    radial-gradient(1100px 700px at 18% 4%, rgba(124, 92, 255, 0.22), transparent 60%),
+    radial-gradient(900px 600px at 92% 30%, rgba(56, 225, 255, 0.1), transparent 55%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+:root.light body {
+  background-color: #dcdae6;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input,
+select {
+  font-family: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Hide scrollbars on horizontal rails */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------- */
+/* Keyframes                                                                   */
+/* --------------------------------------------------------------------------- */
+@keyframes lab-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+@keyframes lab-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-16px) rotate(2deg);
+  }
+}
+@keyframes lab-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes lab-pop {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes lab-shake {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+  20% {
+    transform: translateX(-6px) rotate(-4deg);
+  }
+  40% {
+    transform: translateX(6px) rotate(4deg);
+  }
+  60% {
+    transform: translateX(-4px) rotate(-2deg);
+  }
+  80% {
+    transform: translateX(4px) rotate(2deg);
+  }
+}
+
+.anim-float {
+  animation: lab-float 7s ease-in-out infinite;
+}
+.anim-float-fast {
+  animation: lab-float 3s ease-in-out infinite;
+}
+.anim-spin-slow {
+  animation: lab-spin 26s linear infinite;
+}
+.anim-spin-ray {
+  animation: lab-spin 14s linear infinite;
+}
+.anim-shake {
+  animation: lab-shake 0.5s ease-in-out infinite;
+}
+.anim-pop {
+  animation: lab-pop 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28) both;
+}
+.anim-pulse-dot {
+  animation: lab-pulse 1.6s ease-in-out infinite;
+}
