@@ -5,10 +5,12 @@ import ToyFigure from './ToyFigure'
 import { HeartIcon, PlusIcon } from './Icons'
 import { useCurrencyStore } from '../../store/currencyStore'
 import { useCartStore } from '../../store/cartStore'
+import { useT } from '../../i18n'
 
 // Standard product tile. Lifts + glows border on desktop hover.
 export default function ProductCard({ product, onClick, figureHeight = 140 }) {
   const navigate = useNavigate()
+  const t = useT()
   const format = useCurrencyStore((s) => s.format)
   const addItem = useCartStore((s) => s.addItem)
   const [fav, setFav] = useState(false)
@@ -18,7 +20,16 @@ export default function ProductCard({ product, onClick, figureHeight = 140 }) {
 
   return (
     <div
+      role="button"
+      tabIndex={0}
+      aria-label={product.name}
       onClick={go}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          go()
+        }
+      }}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       className="relative cursor-pointer"
@@ -37,11 +48,11 @@ export default function ProductCard({ product, onClick, figureHeight = 140 }) {
           e.stopPropagation()
           setFav((v) => !v)
         }}
-        className="absolute active:scale-90"
-        style={{ top: 10, right: 10, zIndex: 2, color: fav ? 'var(--pink)' : 'var(--ink3)' }}
-        aria-label="В избранное"
+        className="absolute flex items-center justify-center transition-transform hover:scale-110 active:scale-90"
+        style={{ top: 10, right: 10, zIndex: 3, width: 30, height: 30, borderRadius: 999, background: 'var(--inset)', border: '1px solid var(--line)', color: fav ? 'var(--pink)' : 'var(--ink2)' }}
+        aria-label={t('a11y.favorite')}
       >
-        <HeartIcon size={20} filled={fav} />
+        <HeartIcon size={17} filled={fav} />
       </button>
 
       <div className="flex items-center justify-center" style={{ height: figureHeight }}>
@@ -60,7 +71,7 @@ export default function ProductCard({ product, onClick, figureHeight = 140 }) {
             e.stopPropagation()
             addItem(product)
           }}
-          className="flex items-center justify-center active:scale-90"
+          className="flex items-center justify-center transition-transform hover:scale-110 active:scale-90"
           style={{
             width: 34,
             height: 34,
@@ -69,7 +80,7 @@ export default function ProductCard({ product, onClick, figureHeight = 140 }) {
             color: '#fff',
             boxShadow: '0 6px 16px -6px rgba(124,92,255,.8)',
           }}
-          aria-label="Добавить в корзину"
+          aria-label={t('a11y.add_cart')}
         >
           <PlusIcon size={18} />
         </button>

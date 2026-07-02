@@ -11,10 +11,11 @@ import { DELIVERY_FEE, MOBILE_NAV_CLEARANCE } from '../lib/constants'
 import { useT, pluralItems } from '../i18n'
 
 function CartLine({ item, isMobile }) {
+  const t = useT()
   const format = useCurrencyStore((s) => s.format)
   const updateQty = useCartStore((s) => s.updateQty)
   const removeItem = useCartStore((s) => s.removeItem)
-  const [dx, setDx] = useState(isMobile ? -26 : 0) // peek the delete zone on mobile
+  const [dx, setDx] = useState(0) // 0 = closed; swipe left reveals the delete zone
   const startX = useRef(0)
   const startDx = useRef(0)
   const { product, qty } = item
@@ -30,62 +31,93 @@ function CartLine({ item, isMobile }) {
     setDx(next)
   }
   const onTouchEnd = () => {
-    setDx(dx < -60 ? -72 : -26)
+    setDx(dx < -60 ? -72 : 0)
   }
 
   const lineTotal = format(product.uzs * qty, product.kzt * qty)
 
-  return (
-    <div className="relative overflow-hidden" style={{ borderRadius: 16 }}>
-      {/* Delete zone behind the card */}
-      <button
-        onClick={() => removeItem(product.id)}
-        className="absolute inset-y-0 left-0 flex items-center justify-center"
-        style={{ width: 72, background: 'var(--pink)', color: '#fff' }}
-        aria-label="Удалить"
-      >
-        <TrashIcon size={20} />
-      </button>
+  const nameRow = (
+    <div className="flex items-center gap-2">
+      <span style={{ fontWeight: 700, fontSize: 14, color: 'var(--ink)' }}>{product.name}</span>
+      <RarityBadge rarity={product.rarity} />
+    </div>
+  )
+  const series = <div style={{ color: 'var(--ink3)', fontSize: 12, marginTop: 2 }}>{product.series}</div>
+  const qtyRow = (
+    <div className="flex items-center justify-between" style={{ marginTop: 8 }}>
+      <div className="flex items-center" style={{ background: 'var(--inset)', borderRadius: 10 }}>
+        <button onClick={() => updateQty(product.id, qty - 1)} aria-label={t('a11y.qty_dec')} className="flex items-center justify-center active:scale-90" style={{ width: 30, height: 30, color: 'var(--accent)' }}><MinusIcon size={14} /></button>
+        <span className="font-mono" style={{ width: 26, textAlign: 'center', fontSize: 13, color: 'var(--ink)' }}>{qty}</span>
+        <button onClick={() => updateQty(product.id, qty + 1)} aria-label={t('a11y.qty_inc')} className="flex items-center justify-center active:scale-90" style={{ width: 30, height: 30, color: 'var(--accent)' }}><PlusIcon size={14} /></button>
+      </div>
+      <span className="font-mono" style={{ fontSize: 14, fontWeight: 700, color: '#A78BFA' }}>{lineTotal}</span>
+    </div>
+  )
 
+  // Mobile: stack the info first, then the picture in its own full-width,
+  // responsive row (avoids the cramped left-thumbnail layout). Desktop keeps
+  // the compact horizontal row.
+  if (isMobile) {
+    return (
+      <div className="relative overflow-hidden" style={{ borderRadius: 16 }}>
+        <button
+          onClick={() => removeItem(product.id)}
+          className="absolute inset-y-0 right-0 flex items-center justify-center"
+          style={{ width: 72, background: 'var(--pink)', color: '#fff' }}
+          aria-label={t('a11y.remove')}
+        >
+          <TrashIcon size={20} />
+        </button>
+
+        <div
+          onTouchStart={onTouchStart}
+          onTouchMove={onTouchMove}
+          onTouchEnd={onTouchEnd}
+          className="relative flex flex-col"
+          style={{
+            background: 'var(--panel)',
+            border: '1px solid var(--line)',
+            borderRadius: 16,
+            padding: 12,
+            transform: `translateX(${dx}px)`,
+            transition: 'transform .18s ease',
+          }}
+        >
+          {nameRow}
+          {series}
+          {qtyRow}
+          {/* Picture — placed after the name, series and quantity control. */}
+          <div className="flex items-center justify-center" style={{ marginTop: 12, height: 150, background: 'var(--inset)', borderRadius: 12, padding: 10 }}>
+            <ToyFigure src={product.img} alt={product.name} style={{ maxWidth: '100%', maxHeight: '100%' }} />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="relative" style={{ borderRadius: 16 }}>
       <div
-        onTouchStart={isMobile ? onTouchStart : undefined}
-        onTouchMove={isMobile ? onTouchMove : undefined}
-        onTouchEnd={isMobile ? onTouchEnd : undefined}
         className="relative flex items-center gap-3"
         style={{
           background: 'var(--panel)',
           border: '1px solid var(--line)',
           borderRadius: 16,
           padding: 12,
-          transform: `translateX(${isMobile ? dx : 0}px)`,
-          transition: 'transform .18s ease',
         }}
       >
-        <div className="shrink-0 flex items-center justify-center" style={{ width: 64, height: 64, background: 'var(--inset)', borderRadius: 12 }}>
-          <ToyFigure src={product.img} alt={product.name} style={{ height: 52 }} />
+        <div className="shrink-0 flex items-center justify-center" style={{ width: 64, height: 64, background: 'var(--inset)', borderRadius: 12, padding: 6 }}>
+          <ToyFigure src={product.img} alt={product.name} style={{ maxWidth: '100%', maxHeight: '100%' }} />
         </div>
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <span style={{ fontWeight: 700, fontSize: 14, color: 'var(--ink)' }}>{product.name}</span>
-            <RarityBadge rarity={product.rarity} />
-          </div>
-          <div style={{ color: 'var(--ink3)', fontSize: 12, marginTop: 2 }}>{product.series}</div>
-          <div className="flex items-center justify-between" style={{ marginTop: 8 }}>
-            <div className="flex items-center" style={{ background: 'var(--inset)', borderRadius: 10 }}>
-              <button onClick={() => updateQty(product.id, qty - 1)} className="flex items-center justify-center active:scale-90" style={{ width: 30, height: 30, color: 'var(--accent)' }}><MinusIcon size={14} /></button>
-              <span className="font-mono" style={{ width: 26, textAlign: 'center', fontSize: 13, color: 'var(--ink)' }}>{qty}</span>
-              <button onClick={() => updateQty(product.id, qty + 1)} className="flex items-center justify-center active:scale-90" style={{ width: 30, height: 30, color: 'var(--accent)' }}><PlusIcon size={14} /></button>
-            </div>
-            <span className="font-mono" style={{ fontSize: 14, fontWeight: 700, color: '#A78BFA' }}>{lineTotal}</span>
-          </div>
+          {nameRow}
+          {series}
+          {qtyRow}
         </div>
 
-        {/* Desktop delete: an explicit X */}
-        {!isMobile && (
-          <button onClick={() => removeItem(product.id)} className="shrink-0 flex items-center justify-center" style={{ width: 32, height: 32, borderRadius: 999, background: 'var(--inset)', color: 'var(--ink3)' }} aria-label="Удалить">
-            <CloseIcon size={16} />
-          </button>
-        )}
+        <button onClick={() => removeItem(product.id)} className="shrink-0 flex items-center justify-center" style={{ width: 32, height: 32, borderRadius: 999, background: 'var(--inset)', color: 'var(--ink3)' }} aria-label={t('a11y.remove')}>
+          <CloseIcon size={16} />
+        </button>
       </div>
     </div>
   )
@@ -119,7 +151,7 @@ export default function Cart() {
   }
 
   return (
-    <div className="mx-auto" style={{ maxWidth: 560, paddingBottom: 300 }}>
+    <div className="mx-auto" style={{ maxWidth: 560, paddingBottom: isMobile ? 300 : 0 }}>
       <div className="flex items-center justify-between" style={{ padding: '16px 16px 8px' }}>
         <h1 className="font-display" style={{ fontSize: 22, fontWeight: 800, color: 'var(--ink)' }}>{t('nav.cart')} · {pluralItems(count, t.lang)}</h1>
       </div>
@@ -144,21 +176,33 @@ export default function Cart() {
         <Button variant="outlined" style={{ padding: '11px 18px' }}>{t('common.apply')}</Button>
       </div>
 
-      {/* Totals sheet — on mobile it floats as a card just above the pill nav;
-          on desktop it sits flush at the bottom. */}
+      {/* Totals sheet — on mobile it floats as a card just above the pill nav
+          (fixed). On the web it sits in normal flow after the cart, leaving a
+          little breathing room above the page footer. */}
       <div
-        className="fixed left-1/2 -translate-x-1/2"
-        style={{
-          bottom: isMobile ? MOBILE_NAV_CLEARANCE : 0,
-          width: isMobile ? 'calc(100% - 24px)' : '100%',
-          maxWidth: 560,
-          zIndex: 40,
-          background: 'var(--panel2)',
-          borderRadius: isMobile ? 20 : '20px 20px 0 0',
-          border: '1px solid var(--line)',
-          boxShadow: '0 -12px 30px -14px rgba(0,0,0,.6)',
-          padding: 18,
-        }}
+        className={isMobile ? 'fixed left-1/2 -translate-x-1/2' : ''}
+        style={
+          isMobile
+            ? {
+                bottom: MOBILE_NAV_CLEARANCE,
+                width: 'calc(100% - 24px)',
+                maxWidth: 560,
+                zIndex: 40,
+                background: 'var(--panel2)',
+                borderRadius: 20,
+                border: '1px solid var(--line)',
+                boxShadow: '0 -12px 30px -14px rgba(0,0,0,.6)',
+                padding: 18,
+              }
+            : {
+                margin: '20px 16px 40px',
+                background: 'var(--panel2)',
+                borderRadius: 20,
+                border: '1px solid var(--line)',
+                boxShadow: '0 12px 30px -16px rgba(0,0,0,.5)',
+                padding: 18,
+              }
+        }
       >
         <Row label={t('cart.subtotal')} value={format(subtotal, subtotal)} />
         <Row label={t('cart.delivery')} value={format(delivery.uzs, delivery.kzt)} />

@@ -3,9 +3,12 @@ import { useNavigate } from 'react-router-dom'
 import { PRODUCTS, RARITY } from '../data/products'
 import { useCurrencyStore } from '../store/currencyStore'
 import { useProfileStore, avatarLetter } from '../store/profileStore'
+import { useAuthStore } from '../store/authStore'
 import ToyFigure from '../components/ui/ToyFigure'
 import RarityBadge from '../components/ui/RarityBadge'
-import { GearIcon, PlusIcon } from '../components/ui/Icons'
+import { GearIcon, PlusIcon, GridIcon, UserIcon, SunIcon, PinIcon, BellIcon, LogoutIcon } from '../components/ui/Icons'
+import { useIsMobile } from '../hooks/useIsMobile'
+import { ProfileSection, AppearanceSection, DefaultLocationSection, NotificationsSection } from '../components/settings/SettingsPanel'
 import { useT } from '../i18n'
 
 // Owned collection cells. `dup` marks a duplicate.
@@ -25,18 +28,23 @@ const ORDERS = [
 
 export default function Account() {
   const [tab, setTab] = useState('collection')
+  const [section, setSection] = useState('overview')
   const t = useT()
   const navigate = useNavigate()
+  const isMobile = useIsMobile()
   const format = useCurrencyStore((s) => s.format)
   const name = useProfileStore((s) => s.name)
   const username = useProfileStore((s) => s.username)
+  const logout = useAuthStore((s) => s.logout)
 
-  return (
-    <div className="mx-auto" style={{ maxWidth: 620, padding: '8px 16px 40px' }}>
+  const content = (
+    <>
       {/* Profile header */}
       <div className="relative flex flex-col items-center text-center" style={{ padding: '24px 0 12px' }}>
         <div className="absolute" style={{ top: 0, width: 240, height: 160, background: 'radial-gradient(circle, rgba(124,92,255,.35), transparent 65%)' }} />
-        <button onClick={() => navigate('/settings')} className="absolute active:scale-90" style={{ top: 8, right: 4, color: 'var(--ink3)' }} aria-label={t('account.settings')}><GearIcon size={22} /></button>
+        {isMobile && (
+          <button onClick={() => navigate('/settings')} className="absolute active:scale-90" style={{ top: 8, right: 4, color: 'var(--ink3)' }} aria-label={t('account.settings')}><GearIcon size={22} /></button>
+        )}
         <div className="relative flex items-center justify-center font-display" style={{ width: 84, height: 84, borderRadius: 999, background: 'linear-gradient(135deg,#7C5CFF,#38E1FF)', color: '#fff', fontSize: 34, fontWeight: 900 }}>{avatarLetter(name)}</div>
         <div className="font-display" style={{ fontSize: 20, fontWeight: 800, marginTop: 12, color: 'var(--ink)' }}>{name}</div>
         <div className="font-mono" style={{ fontSize: 12, color: 'var(--ink3)', marginTop: 2 }}>@{username} · {t('account.level')}</div>
@@ -105,6 +113,82 @@ export default function Account() {
           ))}
         </div>
       )}
+    </>
+  )
+
+  // Mobile: single column (settings live on the separate /settings page,
+  // reached via the gear above).
+  if (isMobile) {
+    return (
+      <div className="mx-auto" style={{ maxWidth: 620, padding: '8px 16px 40px' }}>
+        {content}
+      </div>
+    )
+  }
+
+  // Web: left menu drives the main pane. Overview shows the account content;
+  // the other items open their settings section. Logout is an action.
+  const MENU = [
+    { key: 'overview', label: t('account.overview'), Icon: GridIcon },
+    { key: 'profile', label: t('settings.profile'), Icon: UserIcon },
+    { key: 'appearance', label: t('settings.appearance'), Icon: SunIcon },
+    { key: 'location', label: t('settings.default_location'), Icon: PinIcon },
+    { key: 'notifications', label: t('settings.notifications'), Icon: BellIcon },
+  ]
+
+  const PANES = {
+    overview: content,
+    profile: <ProfileSection />,
+    appearance: <AppearanceSection />,
+    location: <DefaultLocationSection />,
+    notifications: <NotificationsSection />,
+  }
+
+  return (
+    <div className="mx-auto" style={{ maxWidth: 1080, padding: '24px 24px 60px' }}>
+      <div className="grid" style={{ gridTemplateColumns: '260px minmax(0, 1fr)', gap: 32, alignItems: 'start' }}>
+        <aside className="flex flex-col gap-1" style={{ position: 'sticky', top: 94 }}>
+          {MENU.map(({ key, label, Icon }) => {
+            const active = section === key
+            return (
+              <button
+                key={key}
+                onClick={() => setSection(key)}
+                aria-current={active ? 'page' : undefined}
+                className="flex items-center gap-3 text-left transition-colors hover:bg-[var(--inset)]"
+                style={{
+                  padding: '11px 14px',
+                  borderRadius: 12,
+                  fontSize: 15,
+                  fontWeight: 600,
+                  color: active ? 'var(--ink)' : 'var(--ink2)',
+                  background: active ? 'var(--panel)' : 'transparent',
+                  border: `1px solid ${active ? 'var(--line)' : 'transparent'}`,
+                }}
+              >
+                <Icon size={19} />
+                {label}
+              </button>
+            )
+          })}
+
+          <div style={{ height: 1, background: 'var(--line)', margin: '8px 6px' }} />
+
+          <button
+            onClick={() => {
+              logout()
+              navigate('/login')
+            }}
+            className="flex items-center gap-3 text-left transition-colors hover:bg-[var(--inset)]"
+            style={{ padding: '11px 14px', borderRadius: 12, fontSize: 15, fontWeight: 600, color: 'var(--pink)' }}
+          >
+            <LogoutIcon size={19} />
+            {t('settings.logout')}
+          </button>
+        </aside>
+
+        <div>{PANES[section]}</div>
+      </div>
     </div>
   )
 }

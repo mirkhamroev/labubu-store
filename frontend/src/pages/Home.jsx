@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { useIsMobile } from '../hooks/useIsMobile'
-import { PRODUCTS, SERIES } from '../data/products'
+import { PRODUCTS } from '../data/products'
 import { DROP_TARGET, MYSTERY_BOX_PRICE } from '../lib/constants'
 import { useCurrencyStore } from '../store/currencyStore'
 import CurrencyToggle from '../components/ui/CurrencyToggle'
@@ -24,6 +24,14 @@ const TREND = [
   { p: PRODUCTS[6], trend: '+96%' },
 ]
 
+// Activate a role="button" div on Enter/Space, matching native button behavior.
+function keyActivate(e, fn) {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault()
+    fn()
+  }
+}
+
 function DropPill() {
   const t = useT()
   return (
@@ -40,8 +48,9 @@ function DropPill() {
 function TrendRow({ rank, p, trend }) {
   const format = useCurrencyStore((s) => s.format)
   const navigate = useNavigate()
+  const go = () => navigate(`/product/${p.id}`)
   return (
-    <div onClick={() => navigate(`/product/${p.id}`)} className="flex items-center gap-3 cursor-pointer" style={{ padding: '10px 0' }}>
+    <div role="button" tabIndex={0} aria-label={p.name} onClick={go} onKeyDown={(e) => keyActivate(e, go)} className="flex items-center gap-3 cursor-pointer" style={{ padding: '10px 0' }}>
       <span className="font-display" style={{ fontSize: 30, fontWeight: 900, color: 'var(--accent)', width: 34, textAlign: 'center' }}>{rank}</span>
       <ToyFigure src={p.img} alt={p.name} style={{ height: 48, width: 48 }} />
       <div className="flex-1 min-w-0">
@@ -60,8 +69,9 @@ function PopularCard({ p, sold }) {
   const format = useCurrencyStore((s) => s.format)
   const navigate = useNavigate()
   const t = useT()
+  const go = () => navigate(`/product/${p.id}`)
   return (
-    <div onClick={() => navigate(`/product/${p.id}`)} className="cursor-pointer" style={{ background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 16, padding: 12 }}>
+    <div role="button" tabIndex={0} aria-label={p.name} onClick={go} onKeyDown={(e) => keyActivate(e, go)} className="cursor-pointer" style={{ background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 16, padding: 12 }}>
       <div className="flex items-center justify-center" style={{ height: 84 }}>
         <ToyFigure src={p.img} alt={p.name} style={{ height: '100%' }} />
       </div>
@@ -72,26 +82,6 @@ function PopularCard({ p, sold }) {
       <div className="flex items-center gap-1" style={{ marginTop: 4, color: 'var(--ink3)', fontSize: 11 }}>
         <StarIcon size={12} style={{ color: 'var(--gold)' }} /> 4.8 · {sold} {t('common.sold')}
       </div>
-    </div>
-  )
-}
-
-function SeriesChips() {
-  const navigate = useNavigate()
-  const colors = ['#7C5CFF', '#38E1FF', '#FFC83D', '#FF4D8D', '#3FD08A']
-  return (
-    <div className="flex gap-2.5 overflow-x-auto no-scrollbar" style={{ paddingBottom: 4 }}>
-      {SERIES.map((s, i) => (
-        <button
-          key={s}
-          onClick={() => navigate('/catalog')}
-          className="shrink-0 flex flex-col items-center justify-center"
-          style={{ width: 96, height: 72, borderRadius: 16, background: `${colors[i]}1f`, border: `1px solid ${colors[i]}44` }}
-        >
-          <span style={{ width: 26, height: 26, borderRadius: 999, background: colors[i], marginBottom: 6 }} />
-          <span style={{ fontSize: 11, color: 'var(--ink)', fontWeight: 600, textAlign: 'center', lineHeight: 1.1, padding: '0 4px' }}>{s}</span>
-        </button>
-      ))}
     </div>
   )
 }
@@ -141,7 +131,8 @@ function MobileHome() {
           <CurrencyToggle />
           <button
             onClick={() => navigate('/account')}
-            aria-label="Профиль"
+            aria-label={t('a11y.profile')}
+            className="transition-opacity hover:opacity-70"
             style={{ width: 38, height: 38, borderRadius: 999, background: 'linear-gradient(135deg,#7C5CFF,#38E1FF)' }}
           />
         </div>
@@ -156,12 +147,12 @@ function MobileHome() {
         <div className="relative flex flex-col h-full">
           <div>
             <DropPill />
-            <div style={{ color: 'var(--ink3)', fontSize: 12, marginTop: 12 }}>{t('common.series')} · Кибер-Звери</div>
-            <div className="font-display" style={{ fontSize: 44, fontWeight: 900, color: '#fff', lineHeight: 0.95 }}>ZUKO</div>
+            <div style={{ color: 'var(--ink3)', fontSize: 12, marginTop: 12 }}>{t('common.series')} · Теневой Лес</div>
+            <div className="font-display" style={{ fontSize: 44, fontWeight: 900, color: '#fff', lineHeight: 0.95 }}>NOX</div>
             <div className="font-display" style={{ fontSize: 44, fontWeight: 900, color: 'var(--gold)', lineHeight: 0.95 }}>PROTO</div>
           </div>
           <div className="flex-1 flex items-center justify-center min-h-0" style={{ padding: '10px 0' }}>
-            <ToyFigure src={PRODUCTS[0].img} alt="ZUKO" className="anim-float" style={{ maxHeight: '100%' }} />
+            <ToyFigure src={PRODUCTS[1].img} alt="NOX" priority className="anim-float" style={{ maxHeight: '100%' }} />
           </div>
           <CountdownTimer targetDate={DROP_TARGET} />
         </div>
@@ -179,15 +170,11 @@ function MobileHome() {
         ))}
       </div>
 
-      {/* Категории */}
-      <SectionTitle title={t('home.categories')} />
-      <SeriesChips />
-
       {/* В тренде */}
       <SectionTitle title={t('home.trending')} />
-      <div>
-        {TREND.map((t, i) => (
-          <TrendRow key={t.p.id} rank={i + 1} p={t.p} trend={t.trend} />
+      <div style={{ background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 16, padding: '4px 16px' }}>
+        {TREND.map((tr, i) => (
+          <TrendRow key={tr.p.id} rank={i + 1} p={tr.p} trend={tr.trend} />
         ))}
       </div>
 
@@ -226,15 +213,14 @@ function SectionTitle({ title, onMore }) {
 function DesktopHome() {
   const navigate = useNavigate()
   const t = useT()
-  const colors = ['#7C5CFF', '#38E1FF', '#FFC83D', '#FF4D8D', '#3FD08A']
   return (
     <div style={{ paddingBottom: 40 }}>
       {/* Split hero */}
       <div className="grid items-center" style={{ gridTemplateColumns: '1fr 1fr', minHeight: 560, gap: 40 }}>
         <div>
           <DropPill />
-          <div style={{ color: 'var(--ink3)', fontSize: 14, marginTop: 18 }}>{t('common.series')} · Кибер-Звери</div>
-          <div className="font-display" style={{ fontSize: 82, fontWeight: 900, color: 'var(--ink)', lineHeight: 0.9 }}>ZUKO</div>
+          <div style={{ color: 'var(--ink3)', fontSize: 14, marginTop: 18 }}>{t('common.series')} · Теневой Лес</div>
+          <div className="font-display" style={{ fontSize: 82, fontWeight: 900, color: 'var(--ink)', lineHeight: 0.9 }}>NOX</div>
           <div className="font-display" style={{ fontSize: 82, fontWeight: 900, color: 'var(--gold)', lineHeight: 0.9 }}>PROTO</div>
           <p style={{ color: 'var(--ink2)', fontSize: 15, marginTop: 18, maxWidth: 420 }}>
             {t('home.hero_desc')}
@@ -249,26 +235,10 @@ function DesktopHome() {
         </div>
         <div className="relative flex items-center justify-center" style={{ minHeight: 480 }}>
           <div className="absolute" style={{ width: 420, height: 420, borderRadius: 999, background: 'radial-gradient(circle, rgba(124,92,255,.35), transparent 65%)' }} />
-          <div className="absolute anim-spin-slow" style={{ width: 460, height: 460, borderRadius: 999, background: 'conic-gradient(from 0deg, #7C5CFF, transparent 20%, #38E1FF, transparent 55%, #7C5CFF)', opacity: 0.25, mixBlendMode: 'screen' }} />
-          <ToyFigure src={PRODUCTS[0].img} alt="ZUKO" className="anim-float relative" style={{ height: 360 }} />
+          <div className="absolute anim-spin-ray" style={{ width: 460, height: 460, borderRadius: 999, background: 'repeating-conic-gradient(rgba(124,92,255,.18) 0deg 9deg, transparent 9deg 18deg)' }} />
+          <ToyFigure src={PRODUCTS[1].img} alt="NOX" priority className="anim-float relative" style={{ height: 410 }} />
           <div className="absolute font-mono" style={{ bottom: 0, color: 'var(--ink3)', fontSize: 13 }}>400% · 28 СМ · 1/500</div>
         </div>
-      </div>
-
-      {/* Категории */}
-      <h2 className="font-display" style={{ fontSize: 24, fontWeight: 800, margin: '48px 0 18px', color: 'var(--ink)' }}>{t('home.categories')}</h2>
-      <div className="grid" style={{ gridTemplateColumns: 'repeat(5,1fr)', gap: 16 }}>
-        {SERIES.map((s, i) => (
-          <button
-            key={s}
-            onClick={() => navigate('/catalog')}
-            className="flex flex-col items-center justify-center"
-            style={{ height: 150, borderRadius: 18, background: `linear-gradient(160deg, ${colors[i]}33, var(--panel))`, border: '1px solid var(--line)' }}
-          >
-            <span style={{ width: 40, height: 40, borderRadius: 999, background: colors[i], marginBottom: 10 }} />
-            <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink)' }}>{s}</span>
-          </button>
-        ))}
       </div>
 
       {/* Актуальные дропы */}
@@ -283,9 +253,11 @@ function DesktopHome() {
       <div className="grid" style={{ gridTemplateColumns: '3fr 2fr', gap: 32, marginTop: 48 }}>
         <div>
           <h2 className="font-display" style={{ fontSize: 24, fontWeight: 800, marginBottom: 12, color: 'var(--ink)' }}>{t('home.trending')}</h2>
-          {TREND.map((tr, i) => (
-            <TrendRow key={tr.p.id} rank={i + 1} p={tr.p} trend={tr.trend} />
-          ))}
+          <div style={{ background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 16, padding: '4px 20px' }}>
+            {TREND.map((tr, i) => (
+              <TrendRow key={tr.p.id} rank={i + 1} p={tr.p} trend={tr.trend} />
+            ))}
+          </div>
         </div>
         <div>
           <h2 className="font-display" style={{ fontSize: 24, fontWeight: 800, marginBottom: 12, color: 'var(--ink)' }}>{t('home.often')}</h2>

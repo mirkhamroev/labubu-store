@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useLangStore, LANGUAGES } from '../../i18n'
+import { useLangStore, LANGUAGES, useT } from '../../i18n'
 
 // Compact language picker. `variant="menu"` (default) is a button that opens a
 // dropdown; `variant="row"` renders the inline RU · UZ · KK · EN row used in
@@ -7,6 +7,7 @@ import { useLangStore, LANGUAGES } from '../../i18n'
 export default function LanguageSwitcher({ variant = 'menu', className = '' }) {
   const lang = useLangStore((s) => s.lang)
   const setLang = useLangStore((s) => s.setLang)
+  const t = useT()
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
 
@@ -48,8 +49,8 @@ export default function LanguageSwitcher({ variant = 'menu', className = '' }) {
     <div ref={ref} className={`relative ${className}`}>
       <button
         onClick={() => setOpen((v) => !v)}
-        className="font-mono inline-flex items-center gap-1 active:scale-95"
-        aria-label="Сменить язык"
+        className="font-mono inline-flex items-center gap-1 transition-opacity hover:opacity-70 active:scale-95"
+        aria-label={t('a11y.lang')}
         style={{
           height: 38,
           padding: '0 12px',

@@ -46,9 +46,9 @@ function MobileProduct() {
     <div style={{ paddingBottom: MOBILE_NAV_CLEARANCE + 88 }}>
       {/* Top bar */}
       <div className="flex items-center justify-between" style={{ padding: '10px 16px' }}>
-        <IconBtn onClick={() => navigate(-1)}><BackIcon size={20} /></IconBtn>
+        <IconBtn onClick={() => navigate(-1)} label={t('a11y.back')}><BackIcon size={20} /></IconBtn>
         <CurrencyToggle />
-        <IconBtn><ShareIcon size={18} /></IconBtn>
+        <IconBtn label={t('a11y.share')}><ShareIcon size={18} /></IconBtn>
       </div>
 
       {/* Gallery */}
@@ -59,7 +59,7 @@ function MobileProduct() {
           <span className="font-mono" style={{ fontSize: 10, color: 'var(--ink3)' }}>· 1/500</span>
         </div>
         <div className="absolute inset-0 flex items-center justify-center">
-          <ToyFigure src={p.img} alt={p.name} style={{ height: 260 }} />
+          <ToyFigure src={p.img} alt={p.name} priority style={{ height: 260 }} />
         </div>
         <div className="absolute inset-x-0 flex justify-center gap-1.5" style={{ bottom: 14 }}>
           {[0, 1, 2].map((i) => (
@@ -71,7 +71,7 @@ function MobileProduct() {
       {/* Thumbnails */}
       <div className="flex gap-2 overflow-x-auto no-scrollbar" style={{ padding: '12px 16px' }}>
         {[0, 1, 2].map((i) => (
-          <button key={i} onClick={() => setDot(i)} className="shrink-0 flex items-center justify-center" style={{ width: 62, height: 62, borderRadius: 12, background: 'var(--inset)', border: `1px solid ${i === dot ? 'var(--accent)' : 'var(--line)'}` }}>
+          <button key={i} onClick={() => setDot(i)} aria-label={`${p.name} — ${i + 1}`} className="shrink-0 flex items-center justify-center" style={{ width: 62, height: 62, borderRadius: 12, background: 'var(--inset)', border: `1px solid ${i === dot ? 'var(--accent)' : 'var(--line)'}` }}>
             <ToyFigure src={p.img} alt="" style={{ height: 44 }} />
           </button>
         ))}
@@ -110,7 +110,7 @@ function MobileProduct() {
           boxShadow: '0 -10px 30px -12px rgba(0,0,0,.5)',
         }}
       >
-        <button onClick={() => setFav((v) => !v)} className="flex items-center justify-center" style={{ width: 52, height: 52, borderRadius: 14, background: 'var(--inset)', border: '1px solid var(--line)', color: fav ? 'var(--pink)' : 'var(--ink2)' }}>
+        <button onClick={() => setFav((v) => !v)} aria-label={t('a11y.favorite')} aria-pressed={fav} className="flex items-center justify-center" style={{ width: 52, height: 52, borderRadius: 14, background: 'var(--inset)', border: '1px solid var(--line)', color: fav ? 'var(--pink)' : 'var(--ink2)' }}>
           <HeartIcon size={22} filled={fav} />
         </button>
         <Button className="flex-1" onClick={() => { addItem(p); navigate('/cart') }}>
@@ -121,9 +121,9 @@ function MobileProduct() {
   )
 }
 
-function IconBtn({ children, onClick }) {
+function IconBtn({ children, onClick, label }) {
   return (
-    <button onClick={onClick} className="flex items-center justify-center active:scale-95" style={{ width: 40, height: 40, borderRadius: 12, background: 'var(--panel)', border: '1px solid var(--line)', color: 'var(--ink)' }}>
+    <button onClick={onClick} aria-label={label} className="flex items-center justify-center active:scale-95" style={{ width: 40, height: 40, borderRadius: 12, background: 'var(--panel)', border: '1px solid var(--line)', color: 'var(--ink)' }}>
       {children}
     </button>
   )
@@ -165,7 +165,7 @@ function DesktopProduct() {
               <RarityBadge rarity={p.rarity} />
               <span className="font-mono" style={{ fontSize: 10, color: 'var(--ink3)' }}>· 1/500</span>
             </div>
-            <ToyFigure src={p.img} alt={p.name} style={{ height: 340 }} />
+            <ToyFigure src={p.img} alt={p.name} priority style={{ height: 340 }} />
           </div>
         </div>
 
@@ -196,14 +196,14 @@ function DesktopProduct() {
           {/* Quantity + add */}
           <div className="flex items-center gap-3" style={{ marginTop: 24 }}>
             <div className="flex items-center" style={{ background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 14 }}>
-              <StepBtn onClick={() => setQty((q) => Math.max(1, q - 1))}><MinusIcon size={16} /></StepBtn>
+              <StepBtn onClick={() => setQty((q) => Math.max(1, q - 1))} label={t('a11y.qty_dec')}><MinusIcon size={16} /></StepBtn>
               <span className="font-mono" style={{ width: 34, textAlign: 'center', fontWeight: 700, color: 'var(--ink)' }}>{qty}</span>
-              <StepBtn onClick={() => setQty((q) => q + 1)}><PlusIcon size={16} /></StepBtn>
+              <StepBtn onClick={() => setQty((q) => q + 1)} label={t('a11y.qty_inc')}><PlusIcon size={16} /></StepBtn>
             </div>
             <Button className="flex-1" onClick={() => { addItem(p, qty); navigate('/cart') }}>
               {t('product.add')} · {format(p.uzs * qty, p.kzt * qty)}
             </Button>
-            <button onClick={() => setFav((v) => !v)} className="flex items-center justify-center" style={{ width: 52, height: 52, borderRadius: 14, background: 'var(--panel)', border: '1px solid var(--line)', color: fav ? 'var(--pink)' : 'var(--ink2)' }}>
+            <button onClick={() => setFav((v) => !v)} aria-label={t('a11y.favorite')} aria-pressed={fav} className="flex items-center justify-center" style={{ width: 52, height: 52, borderRadius: 14, background: 'var(--panel)', border: '1px solid var(--line)', color: fav ? 'var(--pink)' : 'var(--ink2)' }}>
               <HeartIcon size={22} filled={fav} />
             </button>
           </div>
@@ -231,9 +231,9 @@ function DesktopProduct() {
   )
 }
 
-function StepBtn({ children, onClick }) {
+function StepBtn({ children, onClick, label }) {
   return (
-    <button onClick={onClick} className="flex items-center justify-center active:scale-90" style={{ width: 42, height: 42, color: 'var(--accent)' }}>
+    <button onClick={onClick} aria-label={label} className="flex items-center justify-center active:scale-90" style={{ width: 42, height: 42, color: 'var(--accent)' }}>
       {children}
     </button>
   )

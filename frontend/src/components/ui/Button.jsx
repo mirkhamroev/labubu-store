@@ -17,7 +17,7 @@ export default function Button({
     justifyContent: 'center',
     gap: 8,
     border: '1px solid transparent',
-    transition: 'transform .12s ease, opacity .12s ease',
+    transition: 'transform .12s ease, opacity .12s ease, filter .12s ease',
   }
   const variants = {
     primary: {
@@ -42,7 +42,7 @@ export default function Button({
   }
   return (
     <button
-      className={`active:scale-[.98] disabled:opacity-50 disabled:pointer-events-none ${className}`}
+      className={`hover:brightness-110 active:scale-[.98] disabled:opacity-50 disabled:pointer-events-none ${className}`}
       style={{ ...base, ...variants[variant], ...style }}
       {...rest}
     >

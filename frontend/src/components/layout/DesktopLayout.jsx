@@ -30,7 +30,7 @@ function TopNav() {
       }}
     >
       <div className="mx-auto h-full flex items-center justify-between" style={{ maxWidth: 1200, padding: '0 24px' }}>
-        <button onClick={() => navigate('/')} className="font-display" style={{ fontWeight: 900, fontSize: 22, color: 'var(--ink)' }}>
+        <button onClick={() => navigate('/')} className="font-display transition-opacity hover:opacity-70" style={{ fontWeight: 900, fontSize: 22, color: 'var(--ink)' }}>
           LABUBO
         </button>
         <nav className="flex items-center" style={{ gap: 26 }}>
@@ -38,20 +38,20 @@ function TopNav() {
             <NavLink
               key={i}
               to={n.to}
-              className="font-body"
-              style={{ fontSize: 15, fontWeight: n.accent ? 700 : 500, color: n.accent ? 'var(--accent)' : 'var(--ink2)' }}
+              className="font-body transition-opacity hover:opacity-70"
+              style={({ isActive }) => ({ fontSize: 15, fontWeight: n.accent ? 700 : 500, color: n.accent ? 'var(--accent)' : isActive ? 'var(--ink)' : 'var(--ink2)', paddingBottom: 4, borderBottom: `2px solid ${isActive ? 'var(--accent)' : 'transparent'}` })}
             >
               {t(n.key)}
             </NavLink>
           ))}
         </nav>
         <div className="flex items-center" style={{ gap: 14 }}>
-          <button style={{ color: 'var(--ink2)' }} aria-label="Поиск"><SearchIcon size={20} /></button>
+          <button className="transition-opacity hover:opacity-70" style={{ color: 'var(--ink2)' }} aria-label={t('a11y.search')}><SearchIcon size={20} /></button>
           <LanguageSwitcher />
           <CurrencyToggle />
           <ThemeToggle />
-          <button onClick={() => navigate('/account')} style={{ color: 'var(--ink2)' }} aria-label="Профиль"><UserIcon size={20} /></button>
-          <button onClick={() => navigate('/cart')} className="relative" style={{ color: 'var(--ink)' }} aria-label="Корзина">
+          <button onClick={() => navigate('/account')} className="transition-opacity hover:opacity-70" style={{ color: 'var(--ink2)' }} aria-label={t('a11y.profile')}><UserIcon size={20} /></button>
+          <button onClick={() => navigate('/cart')} className="relative transition-opacity hover:opacity-70" style={{ color: 'var(--ink)' }} aria-label={t('a11y.cart')}>
             <CartIcon size={22} />
             {count > 0 && (
               <span
@@ -87,16 +87,16 @@ function Footer() {
               {t('footer.tagline')}
             </p>
             <div className="flex gap-3" style={{ marginTop: 16 }}>
-              <button className="flex items-center justify-center" style={{ width: 40, height: 40, borderRadius: 12, background: 'var(--inset)', color: 'var(--ink)' }}><InstagramIcon size={20} /></button>
-              <button className="flex items-center justify-center" style={{ width: 40, height: 40, borderRadius: 12, background: 'var(--inset)', color: '#38B0E3' }}><TelegramIcon size={20} /></button>
+              <button aria-label="Instagram" className="flex items-center justify-center transition-opacity hover:opacity-70" style={{ width: 40, height: 40, borderRadius: 12, background: 'var(--inset)', color: 'var(--ink)' }}><InstagramIcon size={20} /></button>
+              <button aria-label="Telegram" className="flex items-center justify-center transition-opacity hover:opacity-70" style={{ width: 40, height: 40, borderRadius: 12, background: 'var(--inset)', color: '#38B0E3' }}><TelegramIcon size={20} /></button>
             </div>
           </div>
           <div>
             <div style={{ fontWeight: 700, marginBottom: 16, color: 'var(--ink)' }}>{t('footer.shop')}</div>
-            <a style={linkStyle} onClick={() => navigate('/catalog')}>{t('nav.catalog')}</a>
-            <a style={linkStyle} onClick={() => navigate('/catalog')}>{t('nav.drops')}</a>
-            <a style={linkStyle} onClick={() => navigate('/mystery')}>{t('nav.mystery')}</a>
-            <a style={linkStyle} onClick={() => navigate('/catalog')}>{t('nav.series')}</a>
+            <a className="cursor-pointer transition-opacity hover:opacity-70" style={linkStyle} onClick={() => navigate('/catalog')}>{t('nav.catalog')}</a>
+            <a className="cursor-pointer transition-opacity hover:opacity-70" style={linkStyle} onClick={() => navigate('/catalog')}>{t('nav.drops')}</a>
+            <a className="cursor-pointer transition-opacity hover:opacity-70" style={linkStyle} onClick={() => navigate('/mystery')}>{t('nav.mystery')}</a>
+            <a className="cursor-pointer transition-opacity hover:opacity-70" style={linkStyle} onClick={() => navigate('/catalog')}>{t('nav.series')}</a>
           </div>
           <div>
             <div style={{ fontWeight: 700, marginBottom: 16, color: 'var(--ink)' }}>{t('footer.help')}</div>
@@ -132,7 +132,16 @@ function Footer() {
 
 export default function DesktopLayout({ children }) {
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--screen)' }}>
+    <div
+      style={{
+        minHeight: '100vh',
+        backgroundColor: 'var(--screen)',
+        // Diagonal stripe texture behind every web page (matches LABUBO Web.html).
+        // Painted as the container background so opaque surfaces (like the footer)
+        // sit on top of it rather than showing it through.
+        backgroundImage: 'repeating-linear-gradient(135deg, rgba(124,92,255,.04) 0 2px, transparent 2px 16px)',
+      }}
+    >
       <TopNav />
       <main className="mx-auto" style={{ maxWidth: 1200, padding: '0 24px', minHeight: '60vh' }}>
         {children}

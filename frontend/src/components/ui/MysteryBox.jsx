@@ -4,64 +4,117 @@ import RarityBadge from './RarityBadge'
 import Button from './Button'
 import { pickMysteryProduct, MYSTERY_ODDS, RARITY } from '../../data/products'
 import { useCurrencyStore } from '../../store/currencyStore'
+import { useCartStore } from '../../store/cartStore'
 import { MYSTERY_BOX_PRICE } from '../../lib/constants'
 import { useT } from '../../i18n'
 
 // The blind-box mechanic: idle (floating box) → opening (shaking, 900ms) →
-// revealed (spinning rays tinted to the won rarity + popped-in figure).
+// revealed (glowing aura + popped-in figure). Tapping the revealed figure adds
+// it to the cart.
 export default function MysteryBox() {
   const format = useCurrencyStore((s) => s.format)
+  const addItem = useCartStore((s) => s.addItem)
   const t = useT()
   const [state, setState] = useState('idle') // idle | opening | revealed
   const [won, setWon] = useState(null)
+  const [added, setAdded] = useState(false)
 
   const open = () => {
     if (state === 'opening') return
     setState('opening')
     setWon(null)
+    setAdded(false)
     setTimeout(() => {
       setWon(pickMysteryProduct())
       setState('revealed')
     }, 900)
   }
 
-  const wonColor = won ? RARITY[won.rarity].color : 'var(--accent)'
+  const addToCart = () => {
+    if (!won || added) return
+    addItem(won)
+    setAdded(true)
+  }
+
+  const revealed = state === 'revealed' && won
+  const glowColor = won ? RARITY[won.rarity].color : 'var(--accent)'
 
   return (
     <div className="flex flex-col items-center w-full">
-      {/* Stage */}
-      <div
-        className="relative flex items-center justify-center overflow-hidden"
-        style={{
-          width: 230,
-          height: 300,
-          background: 'var(--inset)',
-          borderRadius: 24,
-          boxShadow: 'inset 0 0 60px rgba(124,92,255,.3)',
-        }}
-      >
-        {state === 'revealed' && won ? (
+      {/* Stage — no visible frame, but clips the oversized glow/ray layers so
+          their rotating bounding boxes never overflow the viewport (which would
+          make the fixed mobile navbar oscillate its width). */}
+      <div className="relative flex items-center justify-center" style={{ width: 320, height: 400, overflow: 'hidden', borderRadius: 32 }}>
+        {/* AI glow: a heavily blurred, slowly-drifting gradient tinted to the
+            accent (idle) or the won rarity (revealed). */}
+        <div
+          aria-hidden="true"
+          className="absolute anim-spin-slow"
+          style={{
+            width: 380,
+            height: 380,
+            borderRadius: '50%',
+            background: `conic-gradient(from 0deg, ${glowColor}66, var(--cyan)44, ${glowColor}55, transparent 70%, ${glowColor}66)`,
+            filter: 'blur(44px)',
+            opacity: revealed ? 0.95 : 0.7,
+            transition: 'opacity .4s ease',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="absolute anim-pulse-dot"
+          style={{
+            width: 240,
+            height: 240,
+            borderRadius: '50%',
+            background: `radial-gradient(circle, ${glowColor}55, transparent 65%)`,
+            filter: 'blur(28px)',
+          }}
+        />
+
+        {revealed ? (
           <>
+            {/* Reveal burst rays on top of the ambient glow */}
             <div
+              aria-hidden="true"
               className="absolute anim-spin-ray"
               style={{
-                width: 460,
-                height: 460,
-                background: `conic-gradient(${wonColor}55, transparent 25%, ${wonColor}55 50%, transparent 75%, ${wonColor}55)`,
-                opacity: 0.6,
+                width: 440,
+                height: 440,
+                borderRadius: '50%',
+                background: `conic-gradient(${glowColor}55, transparent 25%, ${glowColor}55 50%, transparent 75%, ${glowColor}55)`,
+                filter: 'blur(6px)',
+                opacity: 0.5,
               }}
             />
-            <ToyFigure src={won.img} alt={won.name} className="anim-pop relative" style={{ height: 220, zIndex: 2 }} />
+            <div
+              role="button"
+              tabIndex={0}
+              aria-label={`${t('a11y.add_cart')}: ${won.name}`}
+              onClick={addToCart}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  addToCart()
+                }
+              }}
+              className="relative anim-pop cursor-pointer transition-transform hover:scale-105 active:scale-95"
+              style={{ zIndex: 2 }}
+            >
+              <ToyFigure src={won.img} alt={won.name} style={{ height: 300 }} />
+            </div>
           </>
         ) : (
-          <GiftBox shaking={state === 'opening'} />
+          <div className="relative" style={{ zIndex: 2, transform: 'scale(1.35)' }}>
+            <GiftBox shaking={state === 'opening'} />
+          </div>
         )}
       </div>
 
       {/* Reveal line */}
       <div className="text-center" style={{ marginTop: 16, minHeight: 24 }}>
-        {state === 'revealed' && won ? (
-          <span className="font-mono inline-flex items-center gap-2" style={{ fontSize: 13, color: wonColor, fontWeight: 700 }}>
+        {revealed ? (
+          <span className="font-mono inline-flex items-center gap-2" style={{ fontSize: 13, color: glowColor, fontWeight: 700 }}>
             {t('mystery.dropped')} · {won.name} · <RarityBadge rarity={won.rarity} />
           </span>
         ) : (
@@ -70,6 +123,17 @@ export default function MysteryBox() {
           </span>
         )}
       </div>
+
+      {/* Add-to-cart hint / confirmation (only after reveal) */}
+      {revealed && (
+        <div className="text-center" style={{ marginTop: 6, minHeight: 18 }}>
+          {added ? (
+            <span className="font-mono" style={{ fontSize: 12, fontWeight: 700, color: 'var(--green)' }}>{t('mystery.added')}</span>
+          ) : (
+            <span style={{ fontSize: 12, color: 'var(--ink3)' }}>{t('mystery.tap_add')}</span>
+          )}
+        </div>
+      )}
 
       {/* Odds row */}
       <div className="flex flex-wrap items-center justify-center gap-2" style={{ marginTop: 16 }}>

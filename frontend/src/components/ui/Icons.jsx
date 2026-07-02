@@ -1,5 +1,6 @@
 // Lightweight inline-SVG icon set (no icon library). Every icon inherits
-// `currentColor` and accepts size + className.
+// `currentColor` and accepts size + className. Icons are decorative — the host
+// button/link carries the accessible name — so they're aria-hidden by default.
 const S = ({ children, size = 22, className = '', stroke = 2, fill = 'none', ...rest }) => (
   <svg
     width={size}
@@ -11,6 +12,8 @@ const S = ({ children, size = 22, className = '', stroke = 2, fill = 'none', ...
     strokeLinecap="round"
     strokeLinejoin="round"
     className={className}
+    aria-hidden="true"
+    focusable="false"
     {...rest}
   >
     {children}
@@ -147,7 +150,7 @@ export const TruckIcon = (p) => (
   </S>
 )
 export const TelegramIcon = ({ size = 22, className = '' }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className}>
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true" focusable="false">
     <path d="M21.9 4.3 18.7 19.4c-.24 1.06-.87 1.32-1.76.82l-4.86-3.58-2.35 2.26c-.26.26-.48.48-.98.48l.35-4.94 9-8.13c.4-.35-.08-.54-.6-.2L6.6 12.9l-4.8-1.5c-1.04-.32-1.06-1.04.22-1.54L20.55 2.6c.87-.32 1.63.2 1.35 1.7Z" />
   </svg>
 )
@@ -158,8 +161,21 @@ export const InstagramIcon = (p) => (
     <circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none" />
   </S>
 )
+export const BellIcon = (p) => (
+  <S {...p}>
+    <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+    <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+  </S>
+)
+export const LogoutIcon = (p) => (
+  <S {...p}>
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+    <path d="M16 17l5-5-5-5" />
+    <path d="M21 12H9" />
+  </S>
+)
 export const GoogleIcon = ({ size = 20, className = '' }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" className={className}>
+  <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
     <path fill="#4285F4" d="M22.5 12.2c0-.7-.06-1.4-.18-2.06H12v3.9h5.9a5 5 0 0 1-2.2 3.3v2.7h3.55c2.08-1.92 3.25-4.75 3.25-7.84Z" />
     <path fill="#34A853" d="M12 23c2.95 0 5.43-.98 7.24-2.65l-3.55-2.7c-.98.66-2.24 1.05-3.69 1.05-2.84 0-5.25-1.92-6.11-4.5H2.24v2.78A11 11 0 0 0 12 23Z" />
     <path fill="#FBBC05" d="M5.89 14.2a6.6 6.6 0 0 1 0-4.2V7.22H2.24a11 11 0 0 0 0 9.56l3.65-2.58Z" />

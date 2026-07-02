@@ -4,6 +4,9 @@
    --------------------------------------------------------------------------- */
 
 :root {
+  /* Native form controls / scrollbars follow the theme. */
+  color-scheme: dark;
+
   /* Dark theme (default) */
   --screen: #0b0b12;
   --panel: #15151f;
@@ -31,6 +34,7 @@
 }
 
 :root.light {
+  color-scheme: light;
   --screen: #eceaf2;
   --panel: #ffffff;
   --inset: #f4f2f8;
@@ -48,6 +52,33 @@
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Fast taps (no 300ms double-tap-zoom delay) on interactive elements. */
+button,
+a,
+[role='button'],
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+/* Visible keyboard focus for anything interactive. Only on keyboard nav
+   (:focus-visible), so it doesn't show on mouse click. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+a:focus-visible,
+button:focus-visible,
+[role='button']:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 html,
@@ -186,4 +217,26 @@ a {
 }
 .anim-pulse-dot {
   animation: lab-pulse 1.6s ease-in-out infinite;
+}
+
+/* Respect users who prefer reduced motion: drop the decorative loops and
+   soften transitions. */
+@media (prefers-reduced-motion: reduce) {
+  .anim-float,
+  .anim-float-fast,
+  .anim-spin-slow,
+  .anim-spin-ray,
+  .anim-shake,
+  .anim-pop,
+  .anim-pulse-dot {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
