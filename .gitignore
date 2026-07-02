@@ -216,3 +216,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---------------------------------------------------------------------------
+# Frontend overrides
+# The Python packaging rule `lib/` above is unanchored and matches any depth,
+# so it unintentionally hides the frontend source directory frontend/src/lib
+# (api.js, constants.js). Keep it tracked.
+# ---------------------------------------------------------------------------
+!frontend/src/lib/
+!frontend/src/lib/**
