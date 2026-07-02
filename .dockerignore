@@ -1,0 +1,24 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Node (frontend deps are installed inside the frontend image)
+frontend/node_modules/
+frontend/dist/
+node_modules/
+
+# Local state that shouldn't leak into the image (bind-mounted at runtime)
+db.sqlite3
+db.sqlite3-journal
+.env
+
+# VCS & tooling
+.git/
+.gitignore
+.agents/
+*.md
+LABUBO Web.html
+LABUBO Mobile.html

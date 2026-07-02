@@ -1,15 +1,19 @@
 // Hardcoded catalog data. The real backend catalog will replace this once
 // seeded; until then these drive the whole UI.
 
+// Image paths are built off Vite's deploy base ('/' in dev, '/labubu-store/'
+// on GitHub Pages) so the public/images assets resolve under any sub-path.
+const base = import.meta.env.BASE_URL
+
 export const PRODUCTS = [
-  { id: 'zuko', name: 'ZUKO', series: 'Кибер-Звери', rarity: 'secret', uzs: 890000, kzt: 38500, img: '/images/labubo10.png' },
-  { id: 'nox', name: 'NOX', series: 'Теневой Лес', rarity: 'epic', uzs: 449000, kzt: 19500, img: '/images/labubo5.png' },
-  { id: 'mimi', name: 'MIMI', series: 'Неон-Духи', rarity: 'rare', uzs: 299000, kzt: 13000, img: '/images/labubo2.png' },
-  { id: 'pixo', name: 'PIXO', series: 'Неон-Духи', rarity: 'epic', uzs: 399000, kzt: 17300, img: '/images/labubo1.png' },
-  { id: 'bubo', name: 'BUBO', series: 'Сахарный Череп', rarity: 'grail', uzs: 1290000, kzt: 56000, img: '/images/labubo7.png' },
-  { id: 'vela', name: 'VELA', series: 'Лунный Клан', rarity: 'common', uzs: 149000, kzt: 6500, img: '/images/labubo6.png' },
-  { id: 'kora', name: 'KORA', series: 'Теневой Лес', rarity: 'rare', uzs: 329000, kzt: 14300, img: '/images/labubo8.png' },
-  { id: 'astra', name: 'ASTRA', series: 'Лунный Клан', rarity: 'epic', uzs: 479000, kzt: 20800, img: '/images/labubo9.png' },
+  { id: 'zuko', name: 'ZUKO', series: 'Кибер-Звери', rarity: 'secret', uzs: 890000, kzt: 38500, img: base + 'images/labubo10.png' },
+  { id: 'nox', name: 'NOX', series: 'Теневой Лес', rarity: 'epic', uzs: 449000, kzt: 19500, img: base + 'images/labubo5.png' },
+  { id: 'mimi', name: 'MIMI', series: 'Неон-Духи', rarity: 'rare', uzs: 299000, kzt: 13000, img: base + 'images/labubo2.png' },
+  { id: 'pixo', name: 'PIXO', series: 'Неон-Духи', rarity: 'epic', uzs: 399000, kzt: 17300, img: base + 'images/labubo1.png' },
+  { id: 'bubo', name: 'BUBO', series: 'Сахарный Череп', rarity: 'grail', uzs: 1290000, kzt: 56000, img: base + 'images/labubo7.png' },
+  { id: 'vela', name: 'VELA', series: 'Лунный Клан', rarity: 'common', uzs: 149000, kzt: 6500, img: base + 'images/labubo6.png' },
+  { id: 'kora', name: 'KORA', series: 'Теневой Лес', rarity: 'rare', uzs: 329000, kzt: 14300, img: base + 'images/labubo8.png' },
+  { id: 'astra', name: 'ASTRA', series: 'Лунный Клан', rarity: 'epic', uzs: 479000, kzt: 20800, img: base + 'images/labubo9.png' },
 ]
 
 export const SERIES = ['Кибер-Звери', 'Теневой Лес', 'Неон-Духи', 'Лунный Клан', 'Сахарный Череп']
